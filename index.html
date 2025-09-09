@@ -7,7 +7,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="description" content="Test the latency between a sound and when you hear it" />
 
-  <title>Latency Tester</title>
+  <title i18n="appTitle"></title>
 
   <html lang="en">
 
@@ -16,30 +16,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="description" content="Test the latency between a sound and when you hear it" />
-    <title>Latency Tester</title>
-    <script type="importmap">
-      {
-        "imports": {
-          "@starbeam/collections": "https://esm.run/@starbeam/collections@0.8.9",
-          "@starbeam/universal": "https://esm.run/@starbeam/universal@0.8.9",
-          "@starbeam/js": "https://esm.run/@starbeam/js@0.8.9"
-        }
-      }
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-      /* Esconde as setinhas dos inputs type='number' */
-      input[type="number"]::-webkit-inner-spin-button,
-      input[type="number"]::-webkit-outer-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
-      }
+    <title i18n="appTitle"></title>
 
-      input[type="number"] {
-        -moz-appearance: textfield;
-        appearance: textfield;
-      }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./src/custom.css" />
   </head>
 
 <body
@@ -74,18 +54,18 @@
       <div id="side-panel"
         class="opacity-0 rounded-r-3xl bg-black/80 backdrop-blur-lg border-r-2 border-y-2 border-cyan-400 p-6 w-0 overflow-hidden transition-all duration-300 flex flex-col gap-4"
         style="height: auto; position: absolute; top: 0; z-index: 20; display: flex; align-items: center;">
-        <h2 class="text-xl font-bold text-cyan-300 mb-2">Configurações Avançadas</h2>
+        <h2 class="text-xl font-bold text-cyan-300 mb-2" i18n="confAvancada"></h2>
 
         <!-- Configurações -->
         <div class="flex flex-col gap-2 p-4 bg-black rounded-xl shadow border border-cyan-400">
           <label class="flex justify-between items-center">
-            <span id="label-bpm" class="font-semibold text-cyan-300"></span>
+            <span id="label-bpm" i18n="bpm" class="font-semibold text-cyan-300"></span>
             <input
               class="ml-2 w-20 px-2 py-1 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
               type="number" id="bpm" min="60" />
           </label>
           <label class="flex justify-between items-center">
-            <span id="label-beatCount" class="font-semibold text-blue-300"></span>
+            <span id="label-beatCount" i18n="beatCount" class="font-semibold text-blue-300"></span>
             <input
               class="ml-2 w-20 px-2 py-1 rounded-full border-2 border-blue-400 bg-black text-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-400"
               type="number" id="beatCount" min="1" value="10" />
@@ -104,89 +84,98 @@
         </svg>
       </button>
     </div>
-    <script>
-      const sidePanelToggle = document.getElementById('side-panel-toggle');
-      const sidePanel = document.getElementById('side-panel');
-      let panelOpen = false;
-      sidePanelToggle.addEventListener('click', () => {
-        panelOpen = !panelOpen;
-        if (panelOpen) {
-          sidePanel.style.width = '320px';
-          sidePanel.style.left = '0';
-          sidePanel.style.opacity = '1';
-          sidePanelToggle.style.left = '320px';
-        } else {
-          sidePanel.style.width = '0';
-          sidePanel.style.opacity = '0';
-          sidePanelToggle.style.left = '0';
-        }
-      });
-    </script>
-
 
     <div class="flex flex-col items-center gap-4">
-      <h1 id="label-title" class="text-3xl font-extrabold text-cyan-400 drop-shadow-neon mb- tracking-wide"></h1>
-      <p id="label-description" class="text-center text-cyan-200 mb-4"></p>
+      <h1 id="label-title" i18n="title"
+        class="text-3xl font-extrabold text-cyan-400 drop-shadow-neon mb- tracking-wide"></h1>
+      <p id="label-description" i18n="description" class="text-center text-cyan-200 mb-4"></p>
       <div class="w-full grid grid-cols-1 gap-4">
         <!-- Configurações -->
         <div class="flex flex-col gap-2 p-4 bg-black rounded-xl shadow border border-cyan-400">
           <div class="flex flex-col gap-2 mt-2">
-            <span id="label-selectSound" class="font-semibold text-orange-300"></span>
+            <span id="label-selectSound" i18n="selectSound" class="font-semibold text-cyan-300"></span>
             <div class="flex gap-2">
               <button id="sound0"
-                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700"><span
-                  id="label-sound0"></span></button>
+                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700">
+                <span style="position: relative; display: inline-block; width: 24px; height: 24px; padding-top: 8px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-cyan-300" viewBox="0 0 24 24"
+                    fill="none">
+                    <rect x="7" y="4" width="10" height="16" rx="5" stroke="currentColor" stroke-width="2" />
+                    <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                  <span
+                    style="position: absolute; top: -4px; right: -4px; font-size: 0.7em; color: #00e5ff; font-weight: bold; background: #000a; border-radius: 4px; padding: 0 2px;">1</span>
+                </span>
+              </button>
               <button id="sound1"
-                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700"><span
-                  id="label-sound1"></span></button>
+                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700">
+                <span style="position: relative; display: inline-block; width: 24px; height: 24px; padding-top: 8px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-cyan-300" viewBox="0 0 24 24"
+                    fill="none">
+                    <rect x="4" y="8" width="16" height="8" rx="2" stroke="currentColor" stroke-width="2" />
+                    <rect x="8" y="12" width="8" height="4" rx="1" fill="currentColor" />
+                  </svg>
+                  <span
+                    style="position: absolute; top: -4px; right: -4px; font-size: 0.7em; color: #00e5ff; font-weight: bold; background: #000a; border-radius: 4px; padding: 0 2px;">1</span>
+                </span>
+              </button>
               <button id="sound2"
-                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700"><span
-                  id="label-sound2"></span></button>
+                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700">
+                <span style="position: relative; display: inline-block; width: 24px; height: 24px; padding-top: 8px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-cyan-300" viewBox="0 0 24 24"
+                    fill="none">
+                    <rect x="7" y="4" width="10" height="16" rx="5" stroke="currentColor" stroke-width="2" />
+                    <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" />
+                  </svg>
+                  <span
+                    style="position: absolute; top: -4px; right: -4px; font-size: 0.7em; color: #00e5ff; font-weight: bold; background: #000a; border-radius: 4px; padding: 0 2px;">1</span>
+                </span>
+              </button>
               <button id="sound3"
-                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700"><span
-                  id="label-sound3"></span></button>
+                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-cyan-400 hover:bg-cyan-700">
+                <span style="position: relative; display: inline-block; width: 24px; height: 24px; padding-top: 8px;">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mx-auto text-cyan-300" viewBox="0 0 24 24"
+                    fill="none">
+                    <rect x="4" y="8" width="16" height="8" rx="2" stroke="currentColor" stroke-width="2" />
+                    <rect x="8" y="12" width="8" height="4" rx="1" fill="currentColor" />
+                  </svg>
+                  <span
+                    style="position: absolute; top: -4px; right: -4px; font-size: 0.7em; color: #00e5ff; font-weight: bold; background: #000a; border-radius: 4px; padding: 0 2px;">1</span>
+                </span>
+              </button>
             </div>
           </div>
         </div>
         <!-- Informações do teste -->
         <div class="flex flex-col gap-2 p-4 bg-black rounded-xl shadow border border-cyan-400 mt-2">
           <div class="flex justify-between items-center">
-            <span id="label-latency" class="font-semibold text-cyan-300"></span>
-            <span id="latency" class="font-mono text-cyan-400">0</span>
+            <span id="label-latency" i18n="latency" class="font-semibold text-blue-300"></span>
+            <span id="latency" class="font-mono text-blue-300">0</span>
           </div>
           <div class="flex justify-between items-center">
-            <span id="label-latencyAvg" class="font-semibold text-blue-300"></span>
-            <span id="latencyAvg" class="font-mono text-blue-400">0</span>
+            <span id="label-latencyAvg" i18n="latencyAvg" class="font-semibold text-blue-300"></span>
+            <span id="latencyAvg" class="font-mono text-blue-300">0</span>
           </div>
         </div>
       </div>
       <button id="tap-zone"
-        class="mt-8 mx-auto w-32 h-32 rounded-full bg-black border-4 border-cyan-400 shadow-lg text-cyan-300 text-2xl font-bold flex items-center justify-center neon-btn transition-transform hover:scale-110 hover:bg-cyan-700"><span
-          id="label-tap"></span></button>
+        class="mt-8 mx-auto w-32 h-32 rounded-full bg-black border-4 border-cyan-400 shadow-lg text-cyan-300 text-2xl font-bold flex items-center justify-center neon-btn transition-transform hover:scale-110 hover:bg-cyan-700">
+        <span id="label-tap" i18n="tap"></span>
+      </button>
       <progress style="display: none" id="progress" value="100" max="5000"
         class="w-full h-3 mt-4 rounded-full border-2 border-cyan-400 bg-black shadow-[0_0_0px_#00e5ff] neon-progress"></progress>
-      <style>
-        /* Neon effect for progress bar fill */
-        progress.neon-progress::-webkit-progress-bar {
-          background: #000;
-          border-radius: 9999px;
-        }
 
-        progress.neon-progress::-webkit-progress-value {
-          background: linear-gradient(90deg, #00FFBF 0%, #18ffff 60%, #00e5ff 100%);
-          box-shadow: 0 0 16px #18ffff;
-          border-radius: 9999px;
-        }
-      </style>
       <button id="stop"
         class="mt-4 w-full py-2 rounded-xl bg-black border-4 border-magenta-400 text-magenta-300 font-bold shadow hover:bg-magenta-700"
-        style="visibility: hidden; display: block; min-height: 48px;"><span id="label-stop"></span></button>
+        style="visibility: hidden; display: block; min-height: 48px;">
+        <span id="label-stop" i18n="stop">
+
+        </span>
+      </button>
     </div>
   </div>
 
-  <!-- External Tailwind config -->
   <script src="./src/tailwind-config.js"></script>
-  <!-- External i18n loader -->
   <script src="./src/i18n-loader.js"></script>
   <script type="module" src="./src/main.js"></script>
 </body>

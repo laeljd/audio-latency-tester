@@ -7,19 +7,13 @@ let currentLang = 'pt';
 async function loadI18n(lang) {
     const res = await fetch(i18nFiles[lang]);
     const dict = await res.json();
-    document.getElementById('label-title').textContent = dict.title;
-    document.getElementById('label-description').textContent = dict.description;
-    document.getElementById('label-bpm').textContent = dict.bpm;
-    document.getElementById('label-beatCount').textContent = dict.beatCount;
-    document.getElementById('label-selectSound').textContent = dict.selectSound;
-    document.getElementById('label-sound0').textContent = dict.sound0;
-    document.getElementById('label-sound1').textContent = dict.sound1;
-    document.getElementById('label-sound2').textContent = dict.sound2;
-    document.getElementById('label-sound3').textContent = dict.sound3;
-    document.getElementById('label-latency').textContent = dict.latency;
-    document.getElementById('label-latencyAvg').textContent = dict.latencyAvg;
-    document.getElementById('label-tap').textContent = dict.tap;
-    document.getElementById('label-stop').textContent = dict.stop;
+    // Troca todos os elementos com atributo i18n
+    document.querySelectorAll('[i18n]').forEach(el => {
+        const key = el.getAttribute('i18n');
+        if (dict[key] !== undefined) {
+            el.textContent = dict[key];
+        }
+    });
 }
 document.getElementById('lang-en').onclick = () => { currentLang = 'en'; loadI18n('en'); };
 document.getElementById('lang-pt').onclick = () => { currentLang = 'pt'; loadI18n('pt'); };

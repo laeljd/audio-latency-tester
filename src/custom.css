@@ -1,0 +1,25 @@
+/* custom.css: estilos fixos do projeto */
+
+/* Esconde as setinhas dos inputs type='number' */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Neon effect for progress bar fill */
+progress.neon-progress::-webkit-progress-bar {
+    background: #000;
+    border-radius: 9999px;
+}
+
+progress.neon-progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #00FFBF 0%, #18ffff 60%, #00e5ff 100%);
+    box-shadow: 0 0 16px #18ffff;
+    border-radius: 9999px;
+}
