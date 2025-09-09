@@ -8,7 +8,16 @@
   <meta name="description" content="Test the latency between a sound and when you hear it" />
 
   <title>Latency Tester</title>
-  <script type="importmap">
+
+  <html lang="en">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="description" content="Test the latency between a sound and when you hear it" />
+    <title>Latency Tester</title>
+    <script type="importmap">
       {
         "imports": {
           "@starbeam/collections": "https://esm.run/@starbeam/collections@0.8.9",
@@ -17,142 +26,197 @@
         }
       }
     </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+<body
+  class="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-black via-via_blue-1000 to-black">
+  <!-- Fundo estrelado -->
+  <div class="absolute inset-0 pointer-events-none z-0">
+    <canvas id="starfield" class="w-full h-full absolute inset-0"></canvas>
+    <script>
+      // Starfield Animation - parâmetros fáceis de manipular
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let w = window.innerWidth;
+      let h = window.innerHeight;
+      canvas.width = w;
+      canvas.height = h;
+      // Parâmetros editáveis
+      const colors = ['#fff', '#fff', '#fff', '#fff', '#fff', '#0ff', '#0CF', '#f90'];
+      const numStars = 500; // quantidade de estrelas
+      let speed = 0.1;      // velocidade das estrelas
+      // Parâmetros para deslocar o ponto de origem das estrelas
+      let originX = 0.5;    // 0 = esquerda, 0.5 = centro, 1 = direita
+      let originY = 0.5;    // 0 = topo,    0.5 = centro, 1 = fundo
+
+      let stars = [];
+      function randomStar() {
+        // Espalha as estrelas em toda a tela, ângulo aleatório de 0 a 2PI
+        let theta = Math.random() * 2 * Math.PI;
+        let radius = Math.random() * Math.sqrt(w * w + h * h) * 0.5 + 40; // cobre toda tela, mínimo para não ficar no centro
+        let x = w * originX + radius * Math.cos(theta);
+        let y = h * originY + radius * Math.sin(theta);
+        return {
+          x,
+          y,
+          z: Math.random() * w,
+          r: Math.random() * 1.8 + 0.7,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+      for (let i = 0; i < numStars; i++) stars.push(randomStar());
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(0,0,0,0.8)';
+        ctx.fillRect(0, 0, w, h);
+        for (let star of stars) {
+          let k = 128.0 / star.z;
+          let sx = w / 2 + (star.x - w / 2) * k;
+          let sy = h / 2 + (star.y - h / 2) * k;
+          let r = star.r * k * 0.5;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, 2 * Math.PI);
+          ctx.fillStyle = star.color;
+          ctx.shadowColor = star.color;
+          ctx.shadowBlur = 12;
+          ctx.globalAlpha = 0.85;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.shadowBlur = 0;
+        }
+      }
+      function animate() {
+        for (let star of stars) {
+          star.z -= speed;
+          if (star.z < 1) {
+            Object.assign(star, randomStar(), { z: w });
+          }
+        }
+        draw();
+        requestAnimationFrame(animate);
+      }
+      window.addEventListener('resize', () => {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = w;
+        canvas.height = h;
+      });
+      animate();
+      // Para manipular: altere os valores de speed, angle, numStars, colors no script acima
+    </script>
+  </div>
+  <div
+    class="relative w-full max-w-md mx-auto p-6 rounded-3xl shadow-2xl bg-black/80 backdrop-blur-lg border-2 border-cyan-400 animate-neon-card">
+    <div class="flex flex-col items-center gap-4">
+      <h1 class="text-3xl font-extrabold text-cyan-400 drop-shadow-neon mb- tracking-wide">Latency Tester</h1>
+      <p class="text-center text-cyan-200 mb-4">Descubra a latência entre o som e seu input.<br>Ideal para jogos de
+        ritmo e testes de sincronização entre dispositivos.</p>
+      <div class="w-full grid grid-cols-1 gap-4">
+        <!-- Configurações -->
+        <div class="flex flex-col gap-2 p-4 bg-black rounded-xl shadow border border-cyan-400">
+          <label class="flex justify-between items-center">
+            <span class="font-semibold text-cyan-300">BPM</span>
+            <input
+              class="w-20 px-2 py-1 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
+              type="number" id="bpm" min="60" />
+          </label>
+          <label class="flex justify-between items-center">
+            <span class="font-semibold text-blue-300">Batidas para média</span>
+            <input
+              class="w-20 px-2 py-1 rounded-full border-2 border-blue-400 bg-black text-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              type="number" id="beatCount" min="1" value="10" />
+          </label>
+          <div class="flex flex-col gap-2 mt-2">
+            <span class="font-semibold text-orange-300">Selecionar som:</span>
+            <div class="flex gap-2">
+              <button id="sound1"
+                class="px-4 py-2 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 font-bold focus:outline-none focus:ring-2 focus:ring-cyan-400">Som
+                1</button>
+              <button id="sound2"
+                class="px-4 py-2 rounded-full border-2 border-blue-400 bg-black text-blue-200 font-bold focus:outline-none focus:ring-2 focus:ring-blue-400">Som
+                2</button>
+              <button id="sound3"
+                class="px-4 py-2 rounded-full border-2 border-orange-400 bg-black text-orange-200 font-bold focus:outline-none focus:ring-2 focus:ring-orange-400">Som
+                3</button>
+            </div>
+          </div>
+        </div>
+        <!-- Informações do teste -->
+        <div class="flex flex-col gap-2 p-4 bg-black rounded-xl shadow border border-cyan-400 mt-2">
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-cyan-300">Latência atual (ms)</span>
+            <span id="latency" class="font-mono text-cyan-400">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="font-semibold text-blue-300">Latência média (ms)</span>
+            <span id="latencyAvg" class="font-mono text-blue-400">0</span>
+          </div>
+        </div>
+      </div>
+      <button id="tap-zone"
+        class="mt-8 mx-auto w-32 h-32 rounded-full bg-black border-4 border-cyan-400 shadow-lg text-cyan-300 text-2xl font-bold flex items-center justify-center neon-btn transition-transform hover:scale-110 hover:border-magenta-400 focus:outline-none focus:ring-4 focus:ring-cyan-400">Tap</button>
+      <progress style="display: none" id="progress" value="100" max="5000"
+        class="w-full h-3 mt-4 rounded-full border-2 border-cyan-400 bg-black shadow-[0_0_0px_#00e5ff] neon-progress"></progress>
+      <style>
+        /* Neon effect for progress bar fill */
+        progress.neon-progress::-webkit-progress-bar {
+          background: #000;
+          border-radius: 9999px;
+        }
+
+        progress.neon-progress::-webkit-progress-value {
+          background: linear-gradient(90deg, #00FFBF 0%, #18ffff 60%, #00e5ff 100%);
+          box-shadow: 0 0 16px #18ffff;
+          border-radius: 9999px;
+        }
+      </style>
+      <button style="display: none" id="stop"
+        class="mt-4 w-full py-2 rounded-xl bg-black border-4 border-magenta-400 text-magenta-300 font-bold shadow hover:scale-105 focus:outline-none focus:ring-4 focus:ring-magenta-400">Parar</button>
+    </div>
+    <!-- <div class="mt-8 text-center text-xs text-cyan-400">Feito com <span class="text-magenta-400">♥</span> e TailwindCSS -->
+  </div>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            magenta: {
+              300: '#e040fb',
+              400: '#d500f9',
+            },
+            cyan: {
+              200: '#a7ffeb',
+              300: '#18ffff',
+              400: '#00e5ff',
+            },
+            green: {
+              300: '#1de9b6',
+              400: '#00bfae',
+              1000: '#004040',
+            },
+            via_blue: {
+              1000: '#0000AA'
+            }
+          },
+          dropShadow: {
+            neon: '0 0 8px #00e5ff, 0 0 16px #d500f9',
+          },
+          animation: {
+            'neon-card': 'neonGlow 2s infinite alternate',
+          },
+          keyframes: {
+            neonGlow: {
+              '0%': { boxShadow: '0 0 4px #00e5ff' },
+              '100%': { boxShadow: '0 0 32px #00e5ff' },
+            },
+          },
+        },
+      },
+    }
+  </script>
+  </div>
   <script src="./src/setup.js"></script>
-  <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/modern-normalize/2.0.0/modern-normalize.min.css" />
-
-  <style>
-    body {
-      padding: 1rem 2rem;
-    }
-
-    footer {
-      position: fixed;
-      bottom: 1rem;
-      background: white;
-    }
-
-    progress {
-      margin: 0 auto;
-    }
-
-    #interaction {
-      margin: 0 auto;
-      height: 200px;
-      width: 200px;
-      position: relative;
-    }
-
-    #tap-zone {
-      width: 200px;
-      height: 200px;
-    }
-
-    #data {
-      display: grid;
-      gap: 0.75rem;
-      grid-auto-flow: row;
-    }
-
-    .info-with-details {
-      width: 300px;
-      max-width: 300px;
-      display: grid;
-      grid-auto-flow: row;
-      margin: 0 auto;
-    }
-
-    .info-with-details details {
-      line-height: 1.2rem;
-      font-size: 0.8rem;
-    }
-
-    label {
-      margin: 0 auto;
-      width: 100%;
-      max-width: 300px;
-      display: grid;
-      gap: 1rem;
-      grid-auto-flow: column;
-      line-height: 1.5rem;
-      justify-content: space-between;
-    }
-
-    input {
-      max-width: 80px;
-    }
-
-    #stop {
-      position: fixed;
-      padding: 0.75rem;
-      z-index: 1;
-      bottom: 2rem;
-      right: 2rem;
-    }
-  </style>
-</head>
-
-<body>
-  <h1>Latency Tester</h1>
-  <p>
-    Find out how many milliseconds of delay there is between the sound's play-start time, and when
-    you hear it.
-
-    <br /><br />
-
-    <em>Instructions</em><br />
-    Tap the button on beat. The delay will be measured on a trailing average of the last 10 beats.
-    You'll have a countdown and timer until the starting beat.
-  </p>
-
-  <div id="data">
-    <label>
-      <span>Current BPM</span>
-      <input style="width: auto" type="number" id="bpm" min="60" />
-    </label>
-
-    <label>
-      <span>ms between beats</span>
-      <span id="beatDuration">0</span>
-    </label>
-
-    <label>
-      <span>Current Latency (ms)</span>
-      <span id="latency">0</span>
-    </label>
-
-    <span class="info-with-details">
-      <label>
-        <span>Modulo between beats (ms)</span>
-        <span id="modLatency">0</span>
-      </label>
-      <details>
-        <summary>What's this?</summary>
-        If you happen to miss the first beat, this tries to calculate what your latency would be.
-        <br /><br />
-        The calculation is <code>[current latency] % [ms between beats]</code>. It's possible for
-        someone's hardware to have latency that extends beyond the duration of a whole beat, so
-        it's hard to know if a person just missed a beat, or if they really did click the moment
-        they heard the first beat.
-
-        <br /><br />
-        Ideally, this number is the same as "Current Latency"
-      </details>
-    </span>
-
-    <label>
-      <span>Detected BPM</span>
-      <span id="detectedBPM"></span>
-    </label>
-  </div>
-
-  <div id="interaction">
-    <button id="tap-zone">Tap here to start</button>
-  </div>
-  <progress style="display: none" id="progress" value="100" max="5000"></progress>
-
-  <button style="display: none" id="stop">Stop</button>
-
   <script type="module" src="./src/main.js"></script>
 </body>
 

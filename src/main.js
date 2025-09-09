@@ -54,7 +54,7 @@ let audioBuffer = await loadSound();
 let player; // AudioBufferSourceNode
 
 async function loadSound() {
-    let response = await fetch('./kick.mp3', { mode: 'no-cors' });
+    let response = await fetch('./src/boom.mp3', { mode: 'no-cors' });
     let arrayBuffer = await response.arrayBuffer();
     let audio = await audioContext.decodeAudioData(arrayBuffer);
 
@@ -106,15 +106,6 @@ elements.stop.addEventListener('click', () => {
     elements.tapZone.innerHTML = 'Tap here to start';
 });
 
-function countdownMessage(count) {
-    return `
-    <h1>${count}</h1>
-      On "zero", the beat will play. 
-      <br>
-      Tap when you hear it.
-    `;
-}
-
 let gettingReadyTimeout;
 let progressInterval;
 
@@ -162,15 +153,15 @@ elements.tapZone.addEventListener('click', () => {
 
     gettingReadyTimeout = setTimeout(() => {
         countdown.current = 3;
-        elements.tapZone.innerHTML = countdownMessage(countdown.current);
+        elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
 
         gettingReadyTimeout = setTimeout(() => {
             countdown.current = 2;
-            elements.tapZone.innerHTML = countdownMessage(countdown.current);
+            elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
 
             gettingReadyTimeout = setTimeout(() => {
                 countdown.current = 1;
-                elements.tapZone.innerHTML = countdownMessage(countdown.current);
+                elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
 
                 gettingReadyTimeout = setTimeout(() => {
                     countdown.current = 0;
