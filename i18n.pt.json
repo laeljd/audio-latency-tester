@@ -1,0 +1,14 @@
+{
+    "title": "Testador de Latência",
+    "description": "Descubra a latência entre o som e seu input. Ideal para jogos de ritmo e testes de sincronização entre dispositivos.",
+    "bpm": "BPM",
+    "beatCount": "Batidas para média",
+    "selectSound": "Selecionar som:",
+    "sound1": "Som 1",
+    "sound2": "Som 2",
+    "sound3": "Som 3",
+    "latency": "Latência atual (ms)",
+    "latencyAvg": "Latência média (ms)",
+    "tap": "Tap",
+    "stop": "Parar"
+}
