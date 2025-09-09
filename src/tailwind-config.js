@@ -7,6 +7,7 @@ tailwind.config = {
                 magenta: {
                     300: '#e040fb',
                     400: '#d500f9',
+                    700: '#40003D',
                 },
                 cyan: {
                     200: '#a7ffeb',

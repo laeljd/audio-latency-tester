@@ -12,6 +12,7 @@ async function loadI18n(lang) {
     document.getElementById('label-bpm').textContent = dict.bpm;
     document.getElementById('label-beatCount').textContent = dict.beatCount;
     document.getElementById('label-selectSound').textContent = dict.selectSound;
+    document.getElementById('label-sound0').textContent = dict.sound0;
     document.getElementById('label-sound1').textContent = dict.sound1;
     document.getElementById('label-sound2').textContent = dict.sound2;
     document.getElementById('label-sound3').textContent = dict.sound3;

@@ -1,270 +1,262 @@
-// import { reactive } from "@starbeam/collections";
-import { reactive } from '@starbeam/js';
-import { Cell, DEBUG_RENDERER } from '@starbeam/universal';
 
-import { avg, find, slidingWindowAverageOf, timeout, timestampsToIntervals } from './utils.js';
+// Funções básicas para iniciar o teste de latência com input do mouse/teclado
 
-// NOTE:
-//  60,000 / BPM = [one beat in ms]
-//
-//  BPM = 60000 / [one beat in ms]
-const MS_IN_M = 60_000;
+// Array de sons disponíveis
+const soundFiles = [
+    './src/boom.mp3',
+    './src/key-1.mp3',
+    './src/key-2.mp3',
+    './src/key-3.mp3',
+    './src/key-4.mp3',
+    './src/key-5.mp3',
+    './src/mouse-1.mp3',
+    './src/mouse-2.mp3',
+    './src/mouse-3.mp3',
+];
 
-const MIN_BEATS = 10;
+// Carrega todos os áudios em buffer
+const audioBuffers = new Array(soundFiles.length);
 
-let tempo = Cell(120);
-let latency = Cell();
-let userTempo = Cell();
-let isPreparing = false;
+// Valores padrão iniciais
+const DEFAULT_BPM = 120;
+const DEFAULT_BEAT_COUNT = 10;
+const DEFAULT_SOUND = soundFiles[0];
 
-// each time a beat plays, the time it played is added to here.
-// this'll be used to subtract from the user times (at the same index)
-// to get an accurate read of latency.
-//
-// In the case of Apple Airpods, latency may be measured in seconds,
-// so its important to *not* use the previous approach and hope the user
-// presses the response key before the next beat (which meant that
-//   https://github.com/NullVoxPopuli/latency-tester/issues/2
-//   the user presses would line up with future beats.
-let beatTimes = reactive.array();
-// a lest of timestamps the user has entered.
-// hopefully these match up with the timestamps of when the "beat" was played.
-let userTimes = reactive.array();
+window.addEventListener('DOMContentLoaded', () => {
+    // Define valores padrão nos inputs
+    const bpmInput = document.getElementById('bpm');
+    if (bpmInput) bpmInput.value = DEFAULT_BPM;
+    const beatCountInput = document.getElementById('beatCount');
+    if (beatCountInput) beatCountInput.value = DEFAULT_BEAT_COUNT;
 
-let elements = {
-    // data
-    bpmInput: find('#bpm'),
-    latencyDisplay: find('#latency'),
-    modLatencyDisplay: find('#modLatency'),
-    detectedBpm: find('#detectedBPM'),
-    beatDuration: find('#beatDuration'),
-    // controls
-    stop: find('#stop'),
-    tapZone: find('#tap-zone'),
-    // info
-    progress: find('progress'),
-};
-
-// audio player
-// some inspiration from
-// https://codepen.io/SitePoint/pen/JRaLVR?editors=1010
-let isRunning = Cell(false);
-let audioContext = new AudioContext();
-let audioBuffer = await loadSound();
-let player; // AudioBufferSourceNode
-
-async function loadSound() {
-    let response = await fetch('./src/boom.mp3', { mode: 'no-cors' });
-    let arrayBuffer = await response.arrayBuffer();
-    let audio = await audioContext.decodeAudioData(arrayBuffer);
-
-    return audio;
-}
-
-function playSound(buffer, delay = 0) {
-    player = audioContext.createBufferSource();
-    player.buffer = audioBuffer;
-    player.connect(audioContext.destination);
-    player.loop = false;
-    player.start(delay);
-}
-
-async function start() {
-    let currentBpmInMs = MS_IN_M / tempo.current;
-
-    // Why do arrays not have a clear?
-    beatTimes.splice(0, beatTimes.length);
-    userTimes.splice(0, userTimes.length);
-
-    while (isRunning.current && countdown.current === 0) {
-        playSound(audioBuffer);
-        beatTimes.push(new Date());
-        await timeout(currentBpmInMs);
+    // Atualiza beatCount ao mudar o campo
+    // Reserva espaço do botão de parar
+    const stopBtn = document.getElementById('stop');
+    if (stopBtn) {
+        stopBtn.style.visibility = 'hidden';
+        stopBtn.style.display = 'block';
     }
-}
-
-elements.bpmInput.value = tempo.current;
-elements.bpmInput.addEventListener('input', (e) => {
-    let value = e.target.value;
-    let num = parseInt(value, 10);
-
-    if (num) {
-        tempo.current = num;
+    // Adiciona evento ao botão de parar
+    if (stopBtn) {
+        stopBtn.addEventListener('click', () => {
+            stopAudio();
+        });
     }
-});
-
-let countdown = Cell(3);
-
-elements.stop.addEventListener('click', () => {
-    stop();
-    clearTimeout(gettingReadyTimeout);
-    clearInterval(progressInterval);
-
-    isRunning.current = false;
-    isPreparing = false;
-    elements.progress.style.display = 'none';
-    elements.tapZone.innerHTML = 'Tap here to start';
-});
-
-let gettingReadyTimeout;
-let progressInterval;
-
-document.addEventListener('keydown', (event) => {
-    if (event.code === 'Space') {
-        event.preventDefault();
-        elements.tapZone.click();
+    if (beatCountInput) {
+        beatCountInput.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            beatCount = isNaN(val) ? DEFAULT_BEAT_COUNT : val;
+        });
     }
-});
 
-elements.tapZone.addEventListener('click', () => {
-    if (isRunning.current && countdown.current === 0) {
-        userTimes.push(new Date());
+    // Seleciona o som0 visualmente
+    const sound0Btn = document.getElementById('sound0');
+    if (sound0Btn) sound0Btn.classList.add('bg-cyan-700');
 
-        // Keep the number of entries low
-        if (userTimes.length > MIN_BEATS) {
-            userTimes.shift();
-            // do the same for the beats
-            // we want to make sure we keep the window about the same size
-            // this also allows us to account for the situation where
-            // the user time could be > 1 or 2 beat-lengths different
-            // from the beat time.
-            beatTimes.shift();
+    // Define o som selecionado
+    selectedSound = DEFAULT_SOUND;
+
+    // Inicializa o painel lateral
+    setupSidePanelToggle();
+
+    // Pré-carrega todos os sons
+    preloadAllSounds();
+
+    // Função para trocar som ao clicar nos botões
+    for (let i = 0; i < soundFiles.length; i++) {
+        const btn = document.getElementById('sound' + i);
+        if (btn) {
+            btn.addEventListener('click', async () => {
+                stopAudio();
+
+                selectedSound = soundFiles[i];
+                // Destaca visualmente o botão ativo
+                for (let j = 0; j < soundFiles.length; j++) {
+                    const otherBtn = document.getElementById('sound' + j);
+                    if (otherBtn) {
+                        otherBtn.classList.remove('bg-cyan-700');
+                    }
+                }
+                btn.classList.add('bg-cyan-700');
+
+                audioBuffer = await loadAudio(selectedSound);
+                playLoop(audioBuffer, false);
+            });
         }
+    }
+});
 
+let testStarted = false;
+let audioContext;
+let audioBuffer;
+let audioSource;
+let startTimestamp = null;
+let selectedSound = './src/boom.mp3'; // Pode ser alterado conforme seleção
+let beatCount = DEFAULT_BEAT_COUNT;
+let bpm = DEFAULT_BPM;
+let latencyHistory = [];
+let latencyAvgHistory = [];
+
+// Carrega o áudio selecionado (usando buffer pré-carregado se possível)
+async function loadAudio(urlOrIndex) {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    // Se for índice, retorna buffer já carregado
+    if (typeof urlOrIndex === 'number' && audioBuffers[urlOrIndex]) {
+        return audioBuffers[urlOrIndex];
+    }
+    // Se for string, busca o índice
+    const idx = soundFiles.indexOf(urlOrIndex);
+    if (idx !== -1 && audioBuffers[idx]) {
+        return audioBuffers[idx];
+    }
+    // Fallback: carrega do zero
+    const response = await fetch(urlOrIndex);
+    const arrayBuffer = await response.arrayBuffer();
+    return await audioContext.decodeAudioData(arrayBuffer);
+}
+
+// Reproduz o áudio em loop e retorna o timestamp de início
+function playLoop(buffer, loop) {
+    if (audioSource) audioSource.stop();
+    audioSource = audioContext.createBufferSource();
+    audioSource.buffer = buffer;
+    audioSource.loop = loop;
+    audioSource.connect(audioContext.destination);
+    audioSource.start();
+    startTimestamp = audioContext.currentTime * 1000; // ms
+}
+
+// Para o áudio
+function stopAudio() {
+    if (audioSource) audioSource.stop();
+
+    const stopBtn = document.getElementById('stop');
+    if (stopBtn) stopBtn.style.visibility = 'hidden';
+
+    testStarted = false;
+}
+
+// Inicia o teste ao detectar input
+async function startTest() {
+    if (testStarted) return;
+
+    const stopBtn = document.getElementById('stop');
+    if (stopBtn) stopBtn.style.visibility = 'visible';
+
+    testStarted = true;
+    audioBuffer = await loadAudio(selectedSound);
+    playLoop(audioBuffer, true);
+}
+
+// Calcula a diferença entre input e início do áudio
+function handleInput(eventType) {
+    if (!testStarted) return;
+    const now = audioContext.currentTime * 1000;
+    const latency = now - startTimestamp;
+    // logLatency(eventType, latency);
+    const audioPos = getAudioPosition(now);
+    // Atualiza valor em tela
+    const latencyEl = document.getElementById('latency');
+    if (latencyEl && audioPos !== null) {
+        latencyEl.textContent = audioPos.toFixed(2) + ' ms';
+    }
+
+    // Calcula média dos últimos X registros usando função
+    const avg = updateLatencyAvg(audioPos);
+    const latencyAvgEl = document.getElementById('latencyAvg');
+    if (latencyAvgEl) {
+        latencyAvgEl.textContent = avg.toFixed(2) + ' ms';
+    }
+}
+
+// Mapeia eventos do botão Tap
+const tapBtn = document.getElementById('tap-zone');
+if (tapBtn) {
+    tapBtn.addEventListener('mousedown', () => {
+        if (!testStarted) startTest();
+        handleInput('mouse');
+    });
+    tapBtn.addEventListener('touchstart', () => {
+        if (!testStarted) startTest();
+        handleInput('touch');
+    });
+}
+
+// Mapeia eventos do teclado global
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        stopAudio();
         return;
     }
-
-    if (isPreparing) {
+    if (!testStarted) {
+        if (e.key === 'Enter') {
+            startTest();
+        }
         return;
     }
-
-    isPreparing = true;
-    isRunning.current = true;
-    elements.tapZone.innerHTML = `Get ready`;
-    elements.progress.style.display = 'block';
-
-    let fiveS = 5_000;
-    let increments = 1;
-
-    progressInterval = setInterval(() => {
-        increments += 1;
-        elements.progress.value = fiveS - increments * 100;
-    }, 100);
-
-    gettingReadyTimeout = setTimeout(() => {
-        countdown.current = 3;
-        elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
-
-        gettingReadyTimeout = setTimeout(() => {
-            countdown.current = 2;
-            elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
-
-            gettingReadyTimeout = setTimeout(() => {
-                countdown.current = 1;
-                elements.tapZone.innerHTML = `<h1>${countdown.current}</h1>`
-
-                gettingReadyTimeout = setTimeout(() => {
-                    countdown.current = 0;
-                    elements.tapZone.innerHTML = 'Tap<br><span style="font-size: x-small;">Space</span>';
-                    clearInterval(progressInterval);
-                    elements.progress.style.display = 'none';
-                    isPreparing = false;
-
-                    start();
-                }, 1000);
-            }, 1000);
-        }, 1000);
-    }, 2000);
+    handleInput('keyboard');
 });
 
-DEBUG_RENDERER.render({
-    render: () => userTempo.current,
-    debug: (tempo) => {
-        elements.detectedBpm.innerHTML = tempo ? tempo.toFixed(3) : 'pending';
-    },
-});
+// Função para logar latência
+function logLatency(eventType, latency) {
+    console.log(`[${eventType}] Latency: ${latency.toFixed(2)} ms`);
+}
 
-DEBUG_RENDERER.render({
-    render: () => [...userTimes],
-    debug: (times) => {
-        if (times.length < 2) return;
+// Função para obter posição atual do áudio em ms
+function getAudioPosition(now) {
+    if (!audioContext || !audioBuffer || !startTimestamp) return null;
+    const elapsed = now - startTimestamp; // ms desde o início
+    const durationMs = audioBuffer.duration * 1000; // duração do áudio em ms
+    const positionMs = elapsed % durationMs; // posição atual dentro do ciclo
+    return positionMs;
+}
 
-        let intervals = timestampsToIntervals(times);
-
-        let intervalAvg = avg(intervals);
-        let bpm = 60000 / intervalAvg;
-
-        userTempo.current = bpm;
-    },
-});
-
-DEBUG_RENDERER.render({
-    render: () => {
-        return {
-            userTimes: [...userTimes],
-            beatTimes: [...beatTimes],
-        };
-    },
-    debug: (data) => {
-        let userLength = data.userTimes.length;
-
-        if (userLength < 2) return;
-
-        // Get the approprate length of system-beats.
-        // It's possible there are more system beats,
-        // because the user is delayed.
-        //
-        // Likewise, it's also possible someone is trying to break the tool
-        // and give more beats faster than they're supposed to
-        let systemBeats = data.beatTimes.slice(0, Math.min(userLength, data.beatTimes.length));
-
-        let intervals = [];
-
-        for (let i = 0; i < userLength; i++) {
-            let user = data.userTimes[i];
-            let system = data.beatTimes[i];
-            let interval = user - system;
-
-            intervals.push(interval);
+// Função para abrir/fechar painel lateral
+function setupSidePanelToggle() {
+    const sidePanelToggle = document.getElementById('side-panel-toggle');
+    const sidePanel = document.getElementById('side-panel');
+    let panelOpen = false;
+    if (!sidePanelToggle || !sidePanel) return;
+    sidePanelToggle.addEventListener('click', () => {
+        panelOpen = !panelOpen;
+        if (panelOpen) {
+            sidePanel.style.width = '320px';
+            sidePanel.style.left = '0';
+            sidePanel.style.opacity = '1';
+            sidePanelToggle.style.left = '320px';
+        } else {
+            sidePanel.style.width = '0';
+            sidePanel.style.opacity = '0';
+            sidePanelToggle.style.left = '0';
         }
+    });
+}
 
-        let latencyAvg = avg(intervals);
-
-        latency.current = latencyAvg;
-    },
-});
-
-DEBUG_RENDERER.render({
-    render: () => [latency.current, tempo.current],
-    debug: ([ms, bpm]) => {
-        // We can't get milliseconds with more precisions than 1 decimal place.
-        // This is probably fine, as human's can't perceive the difference between
-        // tenths of milliseconds.
-        let rounded = ms ? ms.toFixed(1) : 0;
-        let beatDuration = MS_IN_M / bpm;
-        let mod = rounded ? (rounded % (MS_IN_M / bpm)).toFixed(1) : 'pending';
-
-        elements.latencyDisplay.innerHTML = rounded || 'pending';
-        elements.modLatencyDisplay.innerHTML = mod;
-    },
-});
-
-DEBUG_RENDERER.render({
-    render: () => tempo.current,
-    debug: (bpm) => (elements.beatDuration.innerHTML = MS_IN_M / bpm),
-});
-
-DEBUG_RENDERER.render({
-    render: () => isRunning.current,
-    debug: (isRunning) => {
-        if (isRunning) {
-            elements.bpmInput.disabled = true;
-            elements.stop.style.display = 'block';
-
-            return;
+async function preloadAllSounds() {
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < soundFiles.length; i++) {
+        try {
+            const response = await fetch(soundFiles[i]);
+            const arrayBuffer = await response.arrayBuffer();
+            audioBuffers[i] = await audioContext.decodeAudioData(arrayBuffer);
+        } catch (e) {
+            console.warn('Erro ao carregar som', i, soundFiles[i], e);
+            audioBuffers[i] = null;
         }
+    }
+}
 
-        elements.bpmInput.disabled = false;
-        elements.stop.style.display = 'none';
-    },
-});
+// Função para calcular média dos últimos X latências
+function updateLatencyAvg(newLatency) {
+    latencyHistory.push(newLatency);
+
+    let count = beatCount;
+
+    if (latencyHistory.length < beatCount) count = latencyHistory.length;
+
+    const lasts = latencyHistory.slice(-count);
+    const avg = lasts.length > 0 ? lasts.reduce((a, b) => a + b, 0) / lasts.length : 0;
+    latencyAvgHistory.push(avg);
+
+    return avg;
+}
