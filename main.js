@@ -77,13 +77,14 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // Seleciona o som0 visualmente
     const sound0Btn = document.getElementById('sound0');
-    if (sound0Btn) sound0Btn.classList.add('bg-cyan-700');
+    if (sound0Btn) sound0Btn.classList.add('bg-cyan-900');
 
     // Define o som selecionado
     selectedSound = DEFAULT_SOUND;
 
     // Inicializa o painel lateral
-    setupSidePanelToggle();
+    setupSidePanelToggle('side-panel-right');
+    setupSidePanelToggle('side-panel-left', -1);
 
     // Pré-carrega todos os sons
     preloadAllSounds();
@@ -100,10 +101,10 @@ window.addEventListener('DOMContentLoaded', () => {
                 for (let j = 0; j < soundFiles.length; j++) {
                     const otherBtn = document.getElementById('sound' + j);
                     if (otherBtn) {
-                        otherBtn.classList.remove('bg-cyan-700');
+                        otherBtn.classList.remove('bg-cyan-900');
                     }
                 }
-                btn.classList.add('bg-cyan-700');
+                btn.classList.add('bg-cyan-900');
 
                 audioBuffer = await loadAudio(selectedSound);
                 playLoop(audioBuffer, false);
@@ -173,8 +174,9 @@ function handleInput(eventType) {
     if (!testStarted) return;
     const now = audioContext.currentTime * 1000;
     const latency = now - startTimestamp;
-    // logLatency(eventType, latency);
+
     const audioPos = getAudioPosition(now);
+    logLatency(eventType, audioPos);
     // Atualiza valor em tela
     const latencyEl = document.getElementById('latency');
     if (latencyEl && audioPos !== null) {
@@ -232,25 +234,50 @@ function getAudioPosition(now) {
 }
 
 // Função para abrir/fechar painel lateral
-function setupSidePanelToggle() {
-    const sidePanelToggle = document.getElementById('side-panel-toggle');
-    const sidePanel = document.getElementById('side-panel');
+function setupSidePanelToggle(id, side = 1) {
+    const sidePanelToggle = document.getElementById(`${id}-toggle`);
+    const sidePanel = document.getElementById(id);
     let panelOpen = false;
     if (!sidePanelToggle || !sidePanel) return;
+
     sidePanelToggle.addEventListener('click', () => {
         panelOpen = !panelOpen;
         if (panelOpen) {
-            sidePanel.style.width = '320px';
-            sidePanel.style.left = '0';
-            sidePanel.style.opacity = '1';
-            sidePanelToggle.style.left = '320px';
+            // fase instantânea: -48 → 0
+            sidePanel.classList.add("transition-none");
+            side > 0 ?
+                sidePanel.style.left = "0" :
+                sidePanel.style.right = "0";
+
+            setTimeout(() => {
+                sidePanel.classList.remove("transition-none");
+                sidePanel.classList.add("transition-all", "duration-300");
+                sidePanel.style.width = '320px';
+                sidePanel.style.opacity = '1';
+                side > 0 ?
+                    sidePanelToggle.style.left = '320px' :
+                    sidePanelToggle.style.right = '320px';
+            }, 50);
         } else {
             sidePanel.style.width = '0';
             sidePanel.style.opacity = '0';
-            sidePanelToggle.style.left = '0';
+            side > 0 ?
+                sidePanelToggle.style.left = '0' :
+                sidePanelToggle.style.right = '0';
+
+            // fase instantânea: 0 → -48
+            setTimeout(() => {
+                sidePanel.classList.add("transition-none");
+                side > 0 ?
+                    sidePanel.style.left = `${-48 * side}px` :
+                    sidePanel.style.right = `${-48 * side}px`;
+                sidePanel.classList.remove("transition-none");
+                sidePanel.classList.add("transition-all", "duration-300");
+            }, 300); // igual ao duration-300
         }
     });
 }
+
 
 async function preloadAllSounds() {
     if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();

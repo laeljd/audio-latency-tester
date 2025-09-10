@@ -11,5 +11,8 @@
     "latency": "Current latency (ms)",
     "latencyAvg": "Average latency (ms)",
     "tap": "Tap",
-    "stop": "Stop"
+    "stop": "Stop",
+    "confAvancada": "Advanced Settings",
+    "historico": "History",
+    "clearHistory": "Clear History"
 }

@@ -11,5 +11,8 @@
     "latency": "Latência atual (ms)",
     "latencyAvg": "Latência média (ms)",
     "tap": "Tap",
-    "stop": "Parar"
+    "stop": "Parar",
+    "confAvancada": "Configurações Avançadas",
+    "historico": "Histórico",
+    "clearHistory": "Limpar Histórico"
 }
