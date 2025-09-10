@@ -5,95 +5,117 @@
     margin-bottom: 0;
     display: block;
 }
+
 #volume-slider::-webkit-slider-thumb {
-    margin-top: -6px; /* Centraliza o thumb verticalmente */
+    margin-top: -6px;
+    /* Centraliza o thumb verticalmente */
 }
+
 #volume-slider::-webkit-slider-runnable-track {
     background: #111;
     border-radius: 8px;
     height: 8px;
 }
+
 #volume-slider::-moz-range-thumb {
     /* Firefox já centraliza, mas pode ajustar se necessário */
 }
+
 #volume-slider::-moz-range-track {
     background: #111;
     border-radius: 8px;
     height: 8px;
 }
+
 #volume-slider::-ms-thumb {
-    margin-top: 0; /* IE/Edge */
+    margin-top: 0;
+    /* IE/Edge */
 }
+
 #volume-slider::-ms-fill-lower {
     background: #111;
     border-radius: 8px;
 }
+
 #volume-slider::-ms-fill-upper {
     background: #111;
     border-radius: 8px;
 }
+
 #volume-slider {
     accent-color: #00e5ff;
 }
+
 #volume-slider::-webkit-slider-thumb {
     background: #00e5ff;
     border: 2px solid #00bcd4;
     width: 20px;
     height: 20px;
     border-radius: 50%;
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
     cursor: pointer;
     -webkit-appearance: none;
     appearance: none;
 }
+
 #volume-slider::-webkit-slider-runnable-track {
     background: #111;
     border-radius: 8px;
     height: 8px;
 }
+
 #volume-slider::-moz-range-thumb {
     background: #00e5ff;
     border: 2px solid #00bcd4;
     width: 20px;
     height: 20px;
     border-radius: 50%;
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
     cursor: pointer;
 }
+
 #volume-slider::-moz-range-track {
     background: #111;
     border-radius: 8px;
     height: 8px;
 }
+
 #volume-slider::-ms-thumb {
     background: #00e5ff;
     border: 2px solid #00bcd4;
     width: 20px;
     height: 20px;
     border-radius: 50%;
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
     cursor: pointer;
 }
+
 #volume-slider::-ms-fill-lower {
     background: #111;
     border-radius: 8px;
 }
+
 #volume-slider::-ms-fill-upper {
     background: #111;
     border-radius: 8px;
 }
+
 #volume-slider:focus {
     outline: none;
 }
+
 #volume-slider:focus::-webkit-slider-thumb {
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
 }
+
 #volume-slider:focus::-moz-range-thumb {
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
 }
+
 #volume-slider:focus::-ms-thumb {
-        /* box-shadow removido para evitar brilho estranho nas extremidades */
+    /* box-shadow removido para evitar brilho estranho nas extremidades */
 }
+
 /* Slider thumb ciano para volume */
 #volume-slider::-webkit-slider-thumb {
     background: #00e5ff;
@@ -104,6 +126,7 @@
     box-shadow: 0 0 8px #00e5ff, 0 0 2px #00bcd4;
     cursor: pointer;
 }
+
 #volume-slider::-moz-range-thumb {
     background: #00e5ff;
     border: 2px solid #00bcd4;
@@ -113,6 +136,7 @@
     box-shadow: 0 0 8px #00e5ff, 0 0 2px #00bcd4;
     cursor: pointer;
 }
+
 #volume-slider::-ms-thumb {
     background: #00e5ff;
     border: 2px solid #00bcd4;
@@ -122,6 +146,7 @@
     box-shadow: 0 0 8px #00e5ff, 0 0 2px #00bcd4;
     cursor: pointer;
 }
+
 /* custom.css: estilos fixos do projeto */
 
 /* Esconde as setinhas dos inputs type='number' */
