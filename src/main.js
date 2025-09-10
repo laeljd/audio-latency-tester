@@ -1,4 +1,3 @@
-
 // Funções básicas para iniciar o teste de latência com input do mouse/teclado
 
 // Array de sons disponíveis
@@ -22,7 +21,34 @@ const DEFAULT_BPM = 120;
 const DEFAULT_BEAT_COUNT = 10;
 const DEFAULT_SOUND = soundFiles[0];
 
+let globalVolume = 0.8;
+let gainNode = null;
+let testStarted = false;
+let audioContext;
+let audioBuffer;
+let audioSource;
+let startTimestamp = null;
+let selectedSound = './src/boom.mp3'; // Pode ser alterado conforme seleção
+let beatCount = DEFAULT_BEAT_COUNT;
+let bpm = DEFAULT_BPM;
+let latencyHistory = [];
+let latencyAvgHistory = [];
+
+
 window.addEventListener('DOMContentLoaded', () => {
+    // Volume slider setup
+    const volumeSlider = document.getElementById('volume-slider');
+    const volumeValue = document.getElementById('volume-value');
+    if (volumeSlider && volumeValue) {
+        volumeValue.textContent = volumeSlider.value + '%';
+        volumeSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            volumeValue.textContent = val + '%';
+            setVolume(val / 100);
+        });
+        setVolume(volumeSlider.value / 100);
+    }
+
     // Define valores padrão nos inputs
     const bpmInput = document.getElementById('bpm');
     if (bpmInput) bpmInput.value = DEFAULT_BPM;
@@ -86,17 +112,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-let testStarted = false;
-let audioContext;
-let audioBuffer;
-let audioSource;
-let startTimestamp = null;
-let selectedSound = './src/boom.mp3'; // Pode ser alterado conforme seleção
-let beatCount = DEFAULT_BEAT_COUNT;
-let bpm = DEFAULT_BPM;
-let latencyHistory = [];
-let latencyAvgHistory = [];
-
 // Carrega o áudio selecionado (usando buffer pré-carregado se possível)
 async function loadAudio(urlOrIndex) {
     if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -121,7 +136,12 @@ function playLoop(buffer, loop) {
     audioSource = audioContext.createBufferSource();
     audioSource.buffer = buffer;
     audioSource.loop = loop;
-    audioSource.connect(audioContext.destination);
+    if (!gainNode) {
+        gainNode = audioContext.createGain();
+        gainNode.connect(audioContext.destination);
+    }
+    audioSource.connect(gainNode);
+    gainNode.gain.value = globalVolume;
     audioSource.start();
     startTimestamp = audioContext.currentTime * 1000; // ms
 }
@@ -259,4 +279,16 @@ function updateLatencyAvg(newLatency) {
     latencyAvgHistory.push(avg);
 
     return avg;
+}
+
+// Função para definir volume global dos sons
+function setVolume(vol) {
+    globalVolume = Math.max(0, Math.min(1, vol));
+    if (audioContext) {
+        if (!gainNode) {
+            gainNode = audioContext.createGain();
+            gainNode.connect(audioContext.destination);
+        }
+        gainNode.gain.value = globalVolume;
+    }
 }
