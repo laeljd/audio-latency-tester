@@ -65,18 +65,18 @@
               type="number" id="bpm" min="60" />
           </label>
           <label class="flex justify-between items-center">
-            <span i18n="beatCount" class="font-semibold text-cyan-300"></span>
+            <span i18n="beatCountAvg" class="font-semibold text-cyan-300"></span>
             <input
               class="ml-2 w-12 px-2 py-1 rounded-full border-2 border-cyan-400 bg-black text-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-400"
-              type="number" id="beatCount" min="1" value="10" />
+              type="number" id="beatCountAvg" min="1" value="10" />
           </label>
           <label class="flex flex-col gap-1 mt-4">
-            <span i18n="volume" class="font-semibold text-cyan-300">Volume</span>
+            <span i18n="volume" class="font-semibold text-cyan-300"></span>
             <div class="flex items-center gap-2">
-              <input id="volume-slider" type="range" min="0" max="100" value="80"
+              <input id="volume-slider" type="range" min="0" max="100" value=""
                 class="w-full mr-12 h-2 bg-black rounded-full border-2 border-cyan-400 appearance-none focus:outline-none focus:ring-2 focus:ring-cyan-400 neon-progress"
                 style="accent-color: #00e5ff;" />
-              <span id="volume-value" class="mr-2 w-12 text-cyan-300 font-mono text-sm">80%</span>
+              <span id="volume-value" class="mr-2 w-12 text-cyan-300 font-mono text-sm"></span>
             </div>
           </label>
         </div>
