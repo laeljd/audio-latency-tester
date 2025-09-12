@@ -174,9 +174,8 @@ function handleInput(eventType) {
     if (!testStarted) return;
     const now = audioContext.currentTime * 1000;
     const latency = now - startTimestamp;
-
+    // logLatency(eventType, latency);
     const audioPos = getAudioPosition(now);
-    logLatency(eventType, audioPos);
     // Atualiza valor em tela
     const latencyEl = document.getElementById('latency');
     if (latencyEl && audioPos !== null) {
